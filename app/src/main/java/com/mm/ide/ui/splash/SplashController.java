@@ -84,7 +84,7 @@ public final class SplashController {
         setVisible();
         if (mode != MODE_TRANSIENT) {
             mode = MODE_TRANSIENT;
-            SplashOverlayHtml.show(view, "Restarting MiniMax Code", message,
+            SplashOverlayHtml.show(view, "Restarting Lumo", message,
                     foreground(), background(), false);
         }
     }
@@ -98,7 +98,7 @@ public final class SplashController {
         mode = MODE_ERROR;
         setVisible();
         SplashRetryBridge.bind(view, context, retryListener);
-        SplashOverlayHtml.show(view, "MiniMax Code failed to start", message,
+        SplashOverlayHtml.show(view, "Lumo failed to start", message,
                 foreground(), background(), retryListener != null);
     }
 

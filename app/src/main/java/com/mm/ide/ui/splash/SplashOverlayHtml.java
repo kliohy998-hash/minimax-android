@@ -24,7 +24,7 @@ public final class SplashOverlayHtml {
                                         boolean retryable) {
         String lang = java.util.Locale.getDefault().getLanguage();
         boolean es = lang != null && lang.startsWith("es");
-        String safeTitle = escape(title == null ? "MiniMax Code" : title);
+        String safeTitle = escape(title == null ? "Lumo" : title);
         String safe = escape(message == null ? (es ? "Error desconocido" : "Unknown error") : message);
         String retryLbl = es ? "Reintentar" : "Retry";
         String copyLbl = es ? "Copiar registro" : "Copy Logs";
