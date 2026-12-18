@@ -392,7 +392,31 @@ def main() -> None:
         (dev_res / "values/gen.xml").write_text(dev_gen, encoding="utf-8")
         dev_manifest = build_dir / "dev_manifest" / "AndroidManifest.xml"
         dev_manifest.parent.mkdir(parents=True, exist_ok=True)
-        mtxt = manifest_xml.read_text(encoding="utf-8").replace(pkg, pkg_dev)
+        # Dev side-by-side: only the package identity changes. Java class
+        # names in android:name attributes must stay exactly as compiled
+        # (com.mm.ide.*) -- the dex holds those classes and code builds
+        # ComponentNames from Class objects (LauncherIconSwitcher,
+        # OAuthCallbackActivity.bringAppToFront, CoreServiceLauncher).
+        # The old blanket .replace(pkg, pkg_dev) rewrote class names to
+        # com.mm.dev.*, which do not exist in the dex, so tapping the
+        # launcher icon exited instantly with class-not-found. The
+        # provider authority and torch action are derived from
+        # getPackageName() at runtime (UpdateApkProvider, TorchReceiver,
+        # ShellBridgeInstaller), so those follow the dev package.
+        mtxt = manifest_xml.read_text(encoding="utf-8")
+        mtxt = mtxt.replace(f'package="{pkg}"', f'package="{pkg_dev}"')
+        mtxt = mtxt.replace(
+            f'authorities="{pkg}.updateprovider"',
+            f'authorities="{pkg_dev}.updateprovider"',
+        )
+        mtxt = mtxt.replace(
+            f'android:name="{pkg}.ACTION_TORCH"',
+            f'android:name="{pkg_dev}.ACTION_TORCH"',
+        )
+        if f'package="{pkg_dev}"' not in mtxt:
+            die(f"dev manifest package rewrite failed: expected package={pkg_dev}")
+        if f'android:name="{pkg}.ui.launcher.LauncherDarkActivity"' not in mtxt:
+            die("dev manifest must keep compiled Java class names (com.mm.ide.*)")
         dev_manifest.write_text(mtxt, encoding="utf-8")
         target_manifest = dev_manifest
         target_res = dev_res
