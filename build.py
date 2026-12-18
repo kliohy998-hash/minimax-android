@@ -338,6 +338,11 @@ def main() -> None:
     for req in ("__mm_android_boot.js", "__mm_plugins_catalog.json", "minimax-icon.png"):
         if not (web_dst / req).is_file():
             die(f"Missing web asset: web/{req}")
+    # Personal build: ship the exact upstream LICENSE/NOTICE inside the APK.
+    legal_dst = stage_assets / "legal"
+    legal_dst.mkdir(parents=True, exist_ok=True)
+    for legal_name in ("LICENSE", "NOTICE"):
+        shutil.copy2(PROJECT / legal_name, legal_dst / legal_name)
 
     # [6/12] Stage assets/env (excluding bootstrap.tar.zst from aapt so it goes in ZIP_STORED)
     log("[6/12] stage assets/env (Bionic toolchain + mm-box + rg + bootstrap.tar.zst)")
